@@ -26,33 +26,80 @@ def main():
         [10, 11, 16, 20],
         [23, 30, 34, 60],
     ]
+    target1 = 3# Expected: True
+
+    # Standard Case: Target does not exist
     test2 = [
         [1, 3, 5, 7],
         [10, 11, 16, 20],
         [23, 30, 34, 60],
     ]
-    '''test3 = [
-        [6, -1, -1, -1],
-        [2, 1, -1, -1],
-        [4, 1, 1, -1],
-        [1, 10, 9, 6],
-    ]
-    test4 = [
-        [3, -1, -1, -1],
-        [2, 4, -1, -1],
-        [7, 2, 1, -1],
-        [4, 10, 1, 6],
-    ]'''
+    target2 = 13 # Expected: False
 
-    test_input = [test1, test2]
-    test_target = [3, 13]
-    test_ans = [True, False]
+    # Edge Case: Single element (Target Found)
+    test3 = [[5]]
+    target3 = 5 # Expected: True
+
+    # Edge Case: Single element (Target Not Found)
+    test4 = [[5]]
+    target4 = 2 # Expected: False
+
+    # Edge Case: Target is the very first or very last element
+    test5 = [
+        [1, 2, 3],
+        [4, 5, 6],
+        [7, 8, 9]
+    ]
+    target5 = 1 # Expected: True
+    test6 = [
+        [1, 2, 3],
+        [4, 5, 6],
+        [7, 8, 9]
+    ]
+    target6 = 9   # Expected: True
+
+    # Edge Case: Target is larger than the entire matrix
+    test7 = [
+        [1, 5, 9],
+        [11, 15, 20]
+    ]
+    target7 = 30 # Expected: False
+
+    # Edge Case: Single Row / Single Column
+    test8 = [[1, 3, 5, 7, 9]]
+    target8 = 7 # Expected: True
+
+    test9 = [[1], [3], [5], [7], [9]]
+    target9 = 4 # Expected: False
+
+    # Edge Case: Matrix with negative numbers
+    test10 = [
+        [-10, -8, -5],
+        [-2, 0, 3],
+        [7, 10, 15]
+    ]
+    target10 = -8 # Expected: True
+
+    test_input = [test1, test2, test3, test4, test5, test6, test7, test8, test9, test10]
+    test_target = [target1, target2, target3, target4, target5, target6, target7, target8, target9, target10]
+    test_ans = [
+        True,   # test1: 3 is in the matrix
+        False,  # test2: 13 is missing
+        True,   # test3: 5 is the only element
+        False,  # test4: 2 is missing from [5]
+        True,   # test5: 1 is the first element
+        True,   # test6: 9 is the last element
+        False,  # test7: 30 is out of bounds (high)
+        True,   # test8: 7 is in the single row
+        False,  # test9: 4 is missing from the single column
+        True    # test10: -8 is in the negative matrix
+    ]
 
     i = 0
     for i in range(len(test_input)):
 
         #print("test", i, ":", test_input[i])
-        ans = search_matrix(test_input[i], test_target[i])
+        ans = search_matrix_good(test_input[i], test_target[i])
         #print("shortest sum path", i, ":", temp)
         #print("shortest sum", i, ":", my_sum)
 
@@ -64,8 +111,34 @@ def main():
         else:
             print(ans)
             print("BAD")
-        i += 1
+        #i += 1
     return
+
+def search_matrix_good(matrix, target):
+    if not matrix or not matrix[0]:
+        return False
+
+    rows = len(matrix)
+    cols = len(matrix[0])
+    
+    # Define the range for binary search across the entire matrix
+    low = 0
+    high = (rows * cols) - 1
+
+    while low <= high:
+        mid = (low + high) // 2
+        
+        # Map the 1D 'mid' index to 2D row and column
+        mid_val = matrix[mid // cols][mid % cols]
+
+        if mid_val == target:
+            return True
+        elif mid_val < target:
+            low = mid + 1
+        else:
+            high = mid - 1
+            
+    return False
 
 def search_matrix(input, target):
     i = 1
